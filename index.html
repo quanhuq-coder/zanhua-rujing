@@ -116,6 +116,7 @@ main{max-width:1180px;margin:0 auto;padding:14px 14px 30px;display:grid;grid-tem
 .btn-row .btn{flex:1;min-width:140px}
 .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 
+.demo-flow{display:inline-block;animation:demoPulse 2.4s ease-in-out infinite}@keyframes demoPulse{0%,100%{opacity:.55}50%{opacity:1}}
 .notice{background:#fdf3e3;border:1.5px dashed var(--gold);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.7;color:#7a5a34}
 .notice b{color:var(--rose-d)}
 .checklist{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:9px}
@@ -303,6 +304,7 @@ footer .bound{background:#ffffff88;border:1.5px solid var(--line);border-radius:
         <button class="btn btn-teal" id="btnCamOn">📷 同意并开启相机</button>
         <button class="btn btn-ghost" id="btnSample">🖼 使用样例模式</button>
       </div>
+      <div class="notice" style="margin-top:12px"><b>首次使用示范：</b><span class="demo-flow">① 同意/拒绝授权 → ② 站入引导框对准 → ③ 点选头饰服饰 → ④ 保存第一款并对比 → ⑤ 拍照下载或全息预览，结束清除</span></div>
       <div class="btn-row">
         <button class="btn btn-primary" data-go="2">开始体验 → 对准站位</button>
       </div>
@@ -348,7 +350,7 @@ footer .bound{background:#ffffff88;border:1.5px solid var(--line);border-radius:
         <div class="slider-row"><span>头饰大小</span><input type="range" id="slHs" min="70" max="135" value="100"><output id="oHs">100%</output></div>
         <div class="slider-row"><span>服饰上下</span><input type="range" id="slGy" min="-30" max="30" value="0"><output id="oGy">0</output></div>
         <div class="slider-row"><span>服饰大小</span><input type="range" id="slGs" min="75" max="130" value="100"><output id="oGs">100%</output></div>
-        <div class="slider-row"><span>头部倾斜 θ</span><input type="range" id="slRoll" min="-18" max="18" value="0"><output id="oRoll">0°</output></div>
+        <div class="slider-row"><span>旋转查看 θ（模拟）</span><input type="range" id="slRoll" min="-18" max="18" value="0"><output id="oRoll">0°</output></div>
       </div>
       <div class="pick-title">👋 手势辅助（演示模拟）</div>
       <p class="desc" style="margin-bottom:8px">文件要求触屏为主、手势为辅。本演示未接真实手势识别，以下按钮模拟手势指令；识别不稳定时请改用触屏，不阻断流程。</p>
@@ -358,6 +360,8 @@ footer .bound{background:#ffffff88;border:1.5px solid var(--line);border-radius:
         <button class="btn btn-ghost" id="btnGestSnap">✋ 张掌 · 去拍照</button>
       </div>
       <div class="btn-row">
+        <button class="btn btn-teal" id="btnAutoMatch">✨ 一体机自主搭配</button>
+        <button class="btn btn-ghost" id="btnUndoLook">↩ 撤销上次切换</button>
         <button class="btn btn-ghost" id="btnResetAdj">重置微调</button>
         <button class="btn btn-teal" id="btnSaveFirst">💾 保存为第一款造型</button>
       </div>
@@ -420,7 +424,7 @@ footer .bound{background:#ffffff88;border:1.5px solid var(--line);border-radius:
     <div class="privacy-list">
       <div class="row"><span class="ic">📷</span><span><b>相机用途</b>：仅用于把簪花头饰与闽南服饰实时叠加到您的头肩画面上，完成虚拟试戴。</span></div>
       <div class="row"><span class="ic">👤</span><span><b>采集内容</b>：仅处理相机实时画面用于叠加显示；不做人脸识别、不提取人脸特征、不识别您的身份。</span></div>
-      <div class="row"><span class="ic">💾</span><span><b>保存位置</b>：实时画面不上传、不存档。仅当您主动点「生成试戴效果图」时，才在本机生成一张图片供您下载。</span></div>
+      <div class="row"><span class="ic">💾</span><span><b>保存位置与期限</b>：实时画面不上传、不存档，保存期限为零。仅当您主动点「生成试戴效果图」时，才在本机生成图片供您下载；未下载的图片仅保留到本次体验结束，结束即清除。是否上传：不上传任何人脸或照片数据到服务器。</span></div>
       <div class="row"><span class="ic">🧹</span><span><b>清除方式</b>：点「清除这张照片」即删除效果图；点「结束体验 / 下一位」将清除照片与全部临时状态，公共设备不展示历史照片。</span></div>
       <div class="row"><span class="ic">🖼</span><span><b>拒绝授权</b>：完全可以。拒绝后进入样例模式，用内置水彩人物模板体验全部流程，不采集任何人脸信息。</span></div>
     </div>
@@ -428,7 +432,7 @@ footer .bound{background:#ffffff88;border:1.5px solid var(--line);border-radius:
       <button class="btn btn-primary" id="btnAgree">同意并开启相机，开始试戴</button>
       <button class="btn btn-ghost" id="btnRefuse">拒绝授权，使用样例模式</button>
     </div>
-    <div class="fine">本演示为单人头肩试戴，不承诺全身捕捉、多人精准试戴，不替代真实妆造。</div>
+    <div class="fine">本演示为单人头肩试戴，不承诺全身捕捉、多人精准试戴，不替代真实妆造。未成年人体验请在监护人或研学教师知情同意下进行。</div>
   </div>
 </div>
 
@@ -609,7 +613,7 @@ const state={
   head:0, garment:0,
   adj:{hx:0,hy:0,hs:100,gy:0,gs:100,roll:0},
   first:null, favorite:null, photoURL:null, holo:false,
-  compareMode:"side", exception:null, sound:false, photos:[], dist:110, align:0,
+  compareMode:"side", exception:null, lookHistory:[], sound:false, photos:[], dist:110, align:0,
 };
 const STEP_NAMES=["进入","对准","选择","对比","保存与映射"];
 
@@ -666,10 +670,10 @@ function renderPicks(){
     <div class="pick ${i===state.garment?"sel":""}" data-garment="${i}" role="button" tabindex="0" aria-label="选择服饰 ${g.name}">
       ${garmentSVG(g)}<div class="nm">${g.name}</div><div class="tag">${g.tag}</div></div>`).join("");
   document.querySelectorAll("[data-head]").forEach(el=>{
-    el.addEventListener("click",()=>{state.head=+el.dataset.head;renderStage();toast("已切换头饰："+HEADDRESS[state.head].name);});
+    el.addEventListener("click",()=>{pushLookHistory();state.head=+el.dataset.head;renderStage();toast("已切换头饰："+HEADDRESS[state.head].name);});
   });
   document.querySelectorAll("[data-garment]").forEach(el=>{
-    el.addEventListener("click",()=>{state.garment=+el.dataset.garment;renderStage();toast("已切换服饰："+GARMENTS[state.garment].name);});
+    el.addEventListener("click",()=>{pushLookHistory();state.garment=+el.dataset.garment;renderStage();toast("已切换服饰："+GARMENTS[state.garment].name);});
   });
 }
 
@@ -769,6 +773,21 @@ function resetAdj(){
 }
 $("btnResetAdj").addEventListener("click",()=>{resetAdj();toast("微调已重置");});
 
+/* ============ 自主搭配 / 误触回退 ============ */
+function pushLookHistory(){state.lookHistory.push({head:state.head,garment:state.garment});if(state.lookHistory.length>20)state.lookHistory.shift();}
+$("btnAutoMatch").addEventListener("click",()=>{
+  pushLookHistory();
+  const pairs=[[0,0],[1,0],[2,1],[3,2],[0,1],[2,0]];
+  const cur=pairs.findIndex(p=>p[0]===state.head&&p[1]===state.garment);
+  const next=pairs[(cur+1)%pairs.length]; state.head=next[0]; state.garment=next[1]; renderStage();
+  toast("一体机已自主搭配："+lookName(currentLook())+"，不喜欢可撤销或手动换款 ✨");
+});
+$("btnUndoLook").addEventListener("click",()=>{
+  const prev=state.lookHistory.pop();
+  if(!prev){toast("没有可撤销的切换记录");return;}
+  state.head=prev.head; state.garment=prev.garment; renderStage();
+  toast("已回退到上一款："+lookName(currentLook()));
+});
 /* ============ 对比 ============ */
 $("btnSaveFirst").addEventListener("click",()=>{
   state.first=currentLook(); state.favorite=null;
@@ -946,7 +965,7 @@ $("btnHolo").addEventListener("click",()=>{
 function endExperience(){
   clearPhoto(true); stopCamera(); restoreException(true);
   state.mode="sample"; state.head=0; state.garment=0;
-  state.first=null; state.favorite=null; state.compareMode="side";
+  state.first=null; state.favorite=null; state.lookHistory=[]; state.compareMode="side";
   resetAdj(); setHolo(false); state.align=0; renderAlign();
   setModeUI(); renderStage(); goStep(1);
   $("confirmMask").style.display="none";
