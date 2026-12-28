@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="data:,">
 <title>簪花入镜 · AR闽南簪花服饰虚拟试戴</title>
 <style>
 :root{
@@ -44,7 +45,7 @@ main{max-width:1180px;margin:0 auto;padding:14px 14px 30px;display:grid;grid-tem
 /* 舞台 */
 .stage-wrap{position:sticky;top:12px}
 @media(max-width:860px){.stage-wrap{position:static}}
-.stage{
+.stage{perspective:900px;cursor:grab;touch-action:pan-y;
   position:relative;aspect-ratio:3/4;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
   background:linear-gradient(180deg,#fdf1de 0%,#f9e2cf 55%,#f3d3b8 100%);
   border:3px solid #fff;
@@ -67,6 +68,9 @@ main{max-width:1180px;margin:0 auto;padding:14px 14px 30px;display:grid;grid-tem
 .mini .ov-head{top:15%;width:68%}
 .mini .ov-garment{bottom:-20%;width:98%}
 .ov svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(90,50,30,.18))}
+.ov-head{transform-style:preserve-3d}
+.follow-badge{position:absolute;left:12px;bottom:12px;max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:8;background:rgba(255,250,242,.92);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:12.5px;color:var(--rose-d);font-weight:600}
+.drag-hint{position:absolute;right:12px;bottom:12px;z-index:8;background:rgba(74,52,40,.72);color:#fff;padding:6px 11px;border-radius:999px;font-size:12px;pointer-events:none}
 
 /* 站位引导框 */
 .guide{position:absolute;inset:5% 12% 8%;border:2.5px dashed rgba(46,125,116,.75);border-radius:46% 46% 22px 22px/38% 38% 22px 22px;z-index:7;pointer-events:none;transition:.3s}
@@ -276,14 +280,14 @@ footer .bound{background:#ffffff88;border:1.5px solid var(--line);border-radius:
       <div class="ov ov-head" id="headOv"></div>
       <div class="guide" id="guide"><span class="glabel" id="guideLabel">请站入框内，正对镜头</span></div>
       <div class="mode-badge" id="modeBadge">样例模式 · 不采集人脸</div>
-      <div class="holo-badge">全息映射预览</div>
+      <div class="holo-badge">全息映射预览</div><div class="follow-badge" id="followBadge">手动微调</div><div class="drag-hint">↔ 拖动旋转</div>
       <div class="multi-box" style="left:22%;top:16%;width:56%;height:72%"><span class="tag">目标人物（已锁定）</span></div>
       <div class="multi-box foe" style="left:70%;top:30%;width:27%;height:48%"><span class="tag">检测到干扰人</span></div>
     </div>
     <div class="metrics" aria-label="样机状态">
       <div class="metric"><div class="v" id="mLook">H01+C01</div><div class="k">当前造型编号</div></div>
       <div class="metric"><div class="v" id="mFps">— fps</div><div class="k">画面帧率（实测）</div></div>
-      <div class="metric"><div class="v" id="mFit">稳定贴合</div><div class="k">贴合状态</div></div>
+      <div class="metric"><div class="v" id="mFit">3D感演示</div><div class="k">贴合状态</div></div>
       <div class="metric"><div class="v" id="mHolo">屏幕预览</div><div class="k">映射输出</div></div>
     </div>
     <div class="exc-banner" id="excBanner"><span id="excText"></span><button id="btnExcRestore" type="button">恢复正常</button></div>
@@ -338,7 +342,7 @@ footer .bound{background:#ffffff88;border:1.5px solid var(--line);border-radius:
     <!-- 3 选择 -->
     <div class="page" data-page="3">
       <h2>第三步 · 选择造型</h2>
-      <p class="desc">点选头饰与服饰，左侧画面实时预览。头饰叠加于头部、服饰叠加于肩颈躯干；可用滑杆微调位置与大小，模拟贴合校准。</p>
+      <p class="desc">点选头饰与服饰，左侧画面实时预览。头饰叠加于头部、服饰叠加于肩颈躯干；可用滑杆微调位置与大小；拖动左侧画面或调「立体旋转」可左右转看花环侧面（3D感演示，非真三维建模）。</p>
       <div class="pick-title">🌸 簪花头饰（4 款）</div>
       <div class="pick-grid" id="headGrid"></div>
       <div class="pick-title">👚 闽南服饰（3 款）</div>
@@ -350,7 +354,7 @@ footer .bound{background:#ffffff88;border:1.5px solid var(--line);border-radius:
         <div class="slider-row"><span>头饰大小</span><input type="range" id="slHs" min="70" max="135" value="100"><output id="oHs">100%</output></div>
         <div class="slider-row"><span>服饰上下</span><input type="range" id="slGy" min="-30" max="30" value="0"><output id="oGy">0</output></div>
         <div class="slider-row"><span>服饰大小</span><input type="range" id="slGs" min="75" max="130" value="100"><output id="oGs">100%</output></div>
-        <div class="slider-row"><span>旋转查看 θ（模拟）</span><input type="range" id="slRoll" min="-18" max="18" value="0"><output id="oRoll">0°</output></div>
+        <div class="slider-row"><span>立体旋转 θ（3D感）</span><input type="range" id="slRoll" min="-55" max="55" value="0"><output id="oRoll">0°</output></div>
       </div>
       <div class="pick-title">👋 手势辅助（演示模拟）</div>
       <p class="desc" style="margin-bottom:8px">文件要求触屏为主、手势为辅。本演示未接真实手势识别，以下按钮模拟手势指令；识别不稳定时请改用触屏，不阻断流程。</p>
@@ -423,7 +427,7 @@ footer .bound{background:#ffffff88;border:1.5px solid var(--line);border-radius:
     <div class="m-sub">AR 闽南簪花服饰虚拟试戴 · 开始前请先了解隐私告知<br>只有您主动同意后，设备才会开启相机。</div>
     <div class="privacy-list">
       <div class="row"><span class="ic">📷</span><span><b>相机用途</b>：仅用于把簪花头饰与闽南服饰实时叠加到您的头肩画面上，完成虚拟试戴。</span></div>
-      <div class="row"><span class="ic">👤</span><span><b>采集内容</b>：仅处理相机实时画面用于叠加显示；不做人脸识别、不提取人脸特征、不识别您的身份。</span></div>
+      <div class="row"><span class="ic">👤</span><span><b>采集内容</b>：仅处理相机实时画面用于叠加显示；支持的浏览器会在本机检测人脸位置框让头饰跟随移动，不做人脸识别、不提取人脸特征、不识别您的身份、不上传。</span></div>
       <div class="row"><span class="ic">💾</span><span><b>保存位置与期限</b>：实时画面不上传、不存档，保存期限为零。仅当您主动点「生成试戴效果图」时，才在本机生成图片供您下载；未下载的图片仅保留到本次体验结束，结束即清除。是否上传：不上传任何人脸或照片数据到服务器。</span></div>
       <div class="row"><span class="ic">🧹</span><span><b>清除方式</b>：点「清除这张照片」即删除效果图；点「结束体验 / 下一位」将清除照片与全部临时状态，公共设备不展示历史照片。</span></div>
       <div class="row"><span class="ic">🖼</span><span><b>拒绝授权</b>：完全可以。拒绝后进入样例模式，用内置水彩人物模板体验全部流程，不采集任何人脸信息。</span></div>
@@ -520,35 +524,58 @@ function flower(cx,cy,r,petal,center){
     s+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(r*.55).toFixed(1)}" ry="${(r*.38).toFixed(1)}" fill="${petal}" transform="rotate(${(a*180/Math.PI).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`;
   }
   s+=`<circle cx="${cx}" cy="${cy}" r="${(r*.34).toFixed(1)}" fill="${center}"/>`;
+  s+=`<ellipse cx="${(cx-r*.28).toFixed(1)}" cy="${(cy-r*.34).toFixed(1)}" rx="${(r*.20).toFixed(1)}" ry="${(r*.11).toFixed(1)}" fill="#fff" opacity=".55" transform="rotate(-28 ${(cx-r*.28).toFixed(1)} ${(cy-r*.34).toFixed(1)})"/>`;
   return s;
 }
 function leaf(cx,cy,r,rot,color){
   return `<path d="M0 0 Q ${r} ${-r*.7} ${r*2} 0 Q ${r} ${r*.7} 0 0Z" fill="${color}" transform="translate(${cx} ${cy}) rotate(${rot})"/>`;
 }
-function headdressSVG(h){
-  // 花环沿弧线排布 + 发髻 + 发簪
+function headdressSVG(h,yaw){
+  yaw=yaw||0;
+  const yr=yaw*Math.PI/180, comp=Math.max(.80,Math.cos(yr)), shift=Math.sin(yr)*16;
+  const proj=(cx,cy,r,depth)=>{
+    const side=(cx-200)/136;
+    const facing=1+Math.sin(yr)*side*.45;
+    return {x:200+shift+(cx-200)*comp+depth*Math.sin(yr)*14, y:cy+depth*4, r:r*Math.max(.62,Math.min(1.22,facing))*(depth<0?.88:1)};
+  };
+  let back="",front="",sideL="",sideR="";
+  // 后层花环（景深：更暗、略小、反向视差）
+  for(let i=0;i<11;i++){
+    const t=i/10, ang=Math.PI*(1.05-t*1.10);
+    const cx=200+Math.cos(ang)*126, cy=172-Math.sin(ang)*112;
+    const q=proj(cx,cy,17+Math.sin(t*Math.PI)*9,-1);
+    back+=`<g opacity=".55">${flower(q.x.toFixed(1),q.y.toFixed(1),q.r.toFixed(1),h.colors[(i+1)%h.colors.length],h.center)}</g>`;
+  }
   let s=`<svg viewBox="0 0 400 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${h.name}">`;
-  s+=`<ellipse cx="200" cy="140" rx="72" ry="40" fill="#3a2a24"/>`;               // 发髻底
-  s+=`<ellipse cx="200" cy="118" rx="46" ry="30" fill="#4a362c"/>`;                 // 盘发
-  s+=`<path d="M156 118 Q200 88 244 118" stroke="#5d4636" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  s+=`<ellipse cx="${200+shift*.4}" cy="176" rx="${118*comp+22}" ry="20" fill="rgba(90,50,30,.20)"/>`;
+  s+=back;
+  s+=`<ellipse cx="${200+shift*.55}" cy="140" rx="${72*comp+14}" ry="40" fill="#3a2a24"/>`;
+  s+=`<ellipse cx="${200+shift*.7}" cy="118" rx="${46*comp+10}" ry="30" fill="#4a362c"/>`;
+  s+=`<path d="M${156+shift*.6} 118 Q${200+shift*.7} 88 ${244+shift*.6} 118" stroke="#6b4e3a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`;
   const N=13;
   for(let i=0;i<N;i++){
-    const t=i/(N-1), ang=Math.PI*(1.08-t*1.16);           // 沿上弧
+    const t=i/(N-1), ang=Math.PI*(1.08-t*1.16);
     const cx=200+Math.cos(ang)*136, cy=168-Math.sin(ang)*122;
-    const r=21+Math.sin(t*Math.PI)*13;
-    s+=leaf(cx-16,cy+8,15,-35,h.leaf)+leaf(cx+4,cy+12,14,25,h.leaf);
-    s+=flower(cx.toFixed(1),cy.toFixed(1),r,h.colors[i%h.colors.length],h.center);
+    const q=proj(cx,cy,21+Math.sin(t*Math.PI)*13,1);
+    front+=leaf(q.x-16,q.y+8,15,-35,h.leaf)+leaf(q.x+4,q.y+12,14,25,h.leaf);
+    front+=flower(q.x.toFixed(1),q.y.toFixed(1),q.r.toFixed(1),h.colors[i%h.colors.length],h.center);
   }
-  for(let i=0;i<7;i++){                                    // 内圈小花
+  for(let i=0;i<7;i++){
     const t=i/6, ang=Math.PI*(1.02-t*1.04);
     const cx=200+Math.cos(ang)*96, cy=168-Math.sin(ang)*92;
-    s+=flower(cx.toFixed(1),cy.toFixed(1),13,h.colors[(i+2)%h.colors.length],h.center);
+    const q=proj(cx,cy,13,1.35);
+    front+=flower(q.x.toFixed(1),q.y.toFixed(1),q.r.toFixed(1),h.colors[(i+2)%h.colors.length],h.center);
   }
-  if(h.pin){                                               // 发簪
-    s+=`<g stroke="#c9973f" stroke-width="5" stroke-linecap="round">
-          <line x1="262" y1="58" x2="322" y2="22"/><line x1="252" y1="74" x2="316" y2="46"/></g>`;
-    s+=flower(326,20,13,h.colors[0],h.center)+flower(320,44,11,h.colors[1],h.center);
-    s+=`<circle cx="312" cy="66" r="5" fill="#c94f6d"/><circle cx="306" cy="82" r="4" fill="#c9973f"/>`;
+  // 侧面垂花：转到哪侧，哪侧显现放大，另一侧收起
+  const lo=Math.max(0,Math.sin(yr)), ro=Math.max(0,-Math.sin(yr));
+  if(lo>.08){const q=proj(58,158,20,1.2);sideL=`<g opacity="${(.35+lo*.65).toFixed(2)}">${leaf(q.x-8,q.y+16,16,55,h.leaf)}${flower(q.x.toFixed(1),q.y.toFixed(1),(q.r*(0.8+lo*.5)).toFixed(1),h.colors[0],h.center)}${flower((q.x+8).toFixed(1),(q.y+34).toFixed(1),13,h.colors[2%h.colors.length],h.center)}</g>`;}
+  if(ro>.08){const q=proj(342,158,20,1.2);sideR=`<g opacity="${(.35+ro*.65).toFixed(2)}">${leaf(q.x+8,q.y+16,16,125,h.leaf)}${flower(q.x.toFixed(1),q.y.toFixed(1),(q.r*(0.8+ro*.5)).toFixed(1),h.colors[1%h.colors.length],h.center)}${flower((q.x-8).toFixed(1),(q.y+34).toFixed(1),13,h.colors[3%h.colors.length],h.center)}</g>`;}
+  s+=sideL+sideR+front;
+  if(h.pin){
+    const px=262+shift*.8, qx=322+shift;
+    s+=`<g stroke="#c9973f" stroke-width="5" stroke-linecap="round"><line x1="${px}" y1="58" x2="${qx}" y2="22"/><line x1="${px-10}" y1="74" x2="${qx-6}" y2="46"/></g>`;
+    s+=flower(qx+4,20,13,h.colors[0],h.center)+flower(qx-2,44,11,h.colors[1],h.center);
+    s+=`<circle cx="${qx-10}" cy="66" r="5" fill="#c94f6d"/><circle cx="${qx-16}" cy="82" r="4" fill="#c9973f"/>`;
   }
   s+=`</svg>`;
   return s;
@@ -568,12 +595,15 @@ function garmentSVG(g){
       pat+=`<circle cx="${45+c*50+(r%2)*24}" cy="${195+r*34}" r="6" fill="${g.accent}" opacity=".55"/>`;
   }
   return `<svg viewBox="0 0 440 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${g.name}">
+    <defs><linearGradient id="gshade${g.id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".28" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".30"/></linearGradient></defs>
     <path d="M150 38 Q220 86 290 38 L368 66 Q424 92 432 168 L398 196 Q386 150 372 138 L378 340 L62 340 L68 138 Q54 150 42 196 L8 168 Q16 92 72 66Z" fill="${g.main}"/>
     <path d="M150 38 Q220 86 290 38 L306 48 Q220 108 134 48Z" fill="${g.trim}"/>
     <path d="M220 92 L292 210" stroke="${g.trim}" stroke-width="7" stroke-linecap="round"/>
     <circle cx="248" cy="140" r="8" fill="${g.trim}"/><circle cx="268" cy="176" r="8" fill="${g.trim}"/>
     <path d="M62 322 L378 322" stroke="${g.trim}" stroke-width="8"/>
     ${pat}
+    <path d="M150 38 Q220 86 290 38 L368 66 Q424 92 432 168 L398 196 Q386 150 372 138 L378 340 L62 340 L68 138 Q54 150 42 196 L8 168 Q16 92 72 66Z" fill="url(#gshade${g.id})"/>
+    <path d="M150 110 Q138 220 146 330 M292 110 Q304 220 296 330 M220 150 Q214 240 220 330" stroke="rgba(0,0,0,.18)" stroke-width="9" fill="none" stroke-linecap="round"/>
     <path d="M96 84 Q70 120 66 160 M344 84 Q370 120 374 160" stroke="${g.accent}" stroke-width="5" fill="none" opacity=".7"/>
   </svg>`;
 }
@@ -611,7 +641,7 @@ const $=id=>document.getElementById(id);
 const state={
   step:1, mode:"sample", stream:null,
   head:0, garment:0,
-  adj:{hx:0,hy:0,hs:100,gy:0,gs:100,roll:0},
+  adj:{hx:0,hy:0,hs:100,gy:0,gs:100,roll:0,yaw:0}, follow:{active:false,supported:null,tx:0,ty:0,ts:1,x:0,y:0,sc:1,last:0},
   first:null, favorite:null, photoURL:null, holo:false,
   compareMode:"side", exception:null, lookHistory:[], sound:false, photos:[], dist:110, align:0,
 };
@@ -630,19 +660,23 @@ function lookName(l){return HEADDRESS[l.head].name+" + "+GARMENTS[l.garment].nam
 
 /* ============ 渲染：舞台叠加 ============ */
 function applyAdj(){
-  const a=state.adj;
-  $("headOv").style.transform=`translate(-50%,0) translate(${a.hx}px,${a.hy}px) rotate(${a.roll}deg) scale(${a.hs/100})`;
-  $("garmentOv").style.transform=`translate(-50%,0) translateY(${a.gy}px) rotate(${a.roll*.18}deg) scale(${a.gs/100})`;
+  const a=state.adj, f=state.follow, useF=state.mode==="cam"&&f.active;
+  const fx=useF?f.x:0, fy=useF?f.y:0, fs=useF?f.sc:1;
+  $("headOv").style.transform=`translate(-50%,0) translate(${a.hx+fx}px,${a.hy+fy}px) perspective(700px) rotateY(${(a.yaw||0)*.55}deg) rotate(${a.roll||0}deg) scale(${(a.hs/100)*fs})`;
+  $("garmentOv").style.transform=`translate(-50%,0) translate(${fx*.55}px,${a.gy+fy*.45}px) rotateY(${(a.yaw||0)*.22}deg) scale(${(a.gs/100)*(1+(fs-1)*.55)})`;
+  const fb=$("followBadge");
+  if(fb) fb.textContent=state.mode!=="cam"?"样例模式 · 可拖动旋转":f.active?"🎯 人脸跟随中（本机检测）":f.supported===false?"手动微调（此浏览器不支持人脸跟随）":"手动微调（未检测到人脸）";
   updateMetrics();
 }
+function renderHead(){ $("headOv").innerHTML=headdressSVG(HEADDRESS[state.head],state.adj.yaw||0); }
 function updateMetrics(){
   const hm=META[HEADDRESS[state.head].id], gm=META[GARMENTS[state.garment].id];
   $("mLook").textContent=hm.code+"+"+gm.code;
-  $("mFit").textContent=state.exception==="occlude"?"二维降级":state.exception?"异常处理中":"稳定贴合";
+  $("mFit").textContent=state.exception==="occlude"?"二维降级":state.exception?"异常处理中":(state.mode==="cam"&&state.follow.active?"人脸跟随中":"3D感演示");
   $("mHolo").textContent=state.holo?"全息映射":"屏幕预览";
 }
 function renderStage(){
-  $("headOv").innerHTML=headdressSVG(HEADDRESS[state.head]);
+  renderHead();
   $("garmentOv").innerHTML=garmentSVG(GARMENTS[state.garment]);
   applyAdj(); renderCulture(); renderPicks();
 }
@@ -716,6 +750,7 @@ function setModeUI(){
     :"当前为样例模式：内置插画人物头肩已置于引导框内，您可直接进入选择；如需真人试戴，请返回第一步同意开启相机。";
 }
 function stopCamera(){
+  if(typeof stopFollow==="function") stopFollow();
   if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
   $("camVideo").srcObject=null;
 }
@@ -732,7 +767,7 @@ async function startCamera(){
   }
   try{
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
-    state.stream=stream; $("camVideo").srcObject=stream; state.mode="cam"; setModeUI();
+    state.stream=stream; $("camVideo").srcObject=stream; state.mode="cam"; setModeUI(); startFollow();
     toast("相机已开启，请站入引导框正对镜头 📷");
     return true;
   }catch(e){
@@ -756,18 +791,71 @@ $("btnRefuse").addEventListener("click",()=>{
   useSample(true); toast("已进入样例模式，不采集人脸，可体验完整五步流程 🖼"); goStep(2);
 });
 
+/* ============ 人脸跟随（原生 FaceDetector，本机检测不上传） ============ */
+let faceDetector=null, followTimer=null;
+function stopFollow(){ if(followTimer){clearInterval(followTimer);followTimer=null;} state.follow.active=false; }
+async function detectFace(){
+  const v=$("camVideo"); if(state.mode!=="cam"||!v.videoWidth) return;
+  if(!("FaceDetector" in window)){ state.follow.supported=false; state.follow.active=false; applyAdj(); return; }
+  try{
+    if(!faceDetector) faceDetector=new FaceDetector({fastMode:true,maxDetectedFaces:1});
+    const faces=await faceDetector.detect(v);
+    state.follow.supported=true;
+    if(faces&&faces.length){
+      const b=faces[0].boundingBox, stage=$("stage").getBoundingClientRect();
+      // 视频 object-fit:cover + 镜像，换算到舞台坐标
+      const scale=Math.max(stage.width/v.videoWidth,stage.height/v.videoHeight);
+      const dispW=v.videoWidth*scale, dispH=v.videoHeight*scale;
+      const cx=(b.x+b.width/2)*scale-(dispW-stage.width)/2;
+      const cy=(b.y+b.height/2)*scale-(dispH-stage.height)/2;
+      const mirrorX=stage.width-cx;
+      state.follow.tx=Math.max(-stage.width*.32,Math.min(stage.width*.32,mirrorX-stage.width/2));
+      state.follow.ty=Math.max(-stage.height*.22,Math.min(stage.height*.25,cy-stage.height*.30));
+      state.follow.ts=Math.max(.62,Math.min(1.55,(b.width*scale)/(stage.width*.42)));
+      state.follow.active=true; state.follow.last=Date.now();
+    }else if(Date.now()-state.follow.last>1200){ state.follow.active=false; }
+  }catch(e){ state.follow.supported=false; state.follow.active=false; }
+  applyAdj();
+}
+function followLoop(){
+  const f=state.follow;
+  f.x+=(f.tx-f.x)*.16; f.y+=(f.ty-f.y)*.16; f.sc+=(f.ts-f.sc)*.16;
+  if(state.mode==="cam"&&f.active) applyAdj();
+  requestAnimationFrame(followLoop);
+}
+requestAnimationFrame(followLoop);
+function startFollow(){
+  stopFollow();
+  if(!("FaceDetector" in window)){ state.follow.supported=false; applyAdj(); return; }
+  state.follow.supported=true;
+  followTimer=setInterval(detectFace,220); detectFace();
+}
+/* 拖动舞台旋转花环 */
+(function(){
+  const stage=$("stage"); let drag=null;
+  stage.addEventListener("pointerdown",e=>{drag={x:e.clientX,yaw:state.adj.yaw||0};stage.setPointerCapture(e.pointerId);stage.style.cursor="grabbing";});
+  stage.addEventListener("pointermove",e=>{
+    if(!drag) return;
+    state.adj.yaw=Math.max(-55,Math.min(55,Math.round(drag.yaw+(e.clientX-drag.x)*.35)));
+    $("slRoll").value=state.adj.yaw; $("oRoll").textContent=state.adj.yaw+"°";
+    renderHead(); applyAdj();
+  });
+  const end=()=>{drag=null;stage.style.cursor="grab";};
+  stage.addEventListener("pointerup",end); stage.addEventListener("pointercancel",end);
+})();
+
 /* ============ 微调滑杆 ============ */
-const SLIDERS=[["slHx","hx","oHx",""],["slHy","hy","oHy",""],["slHs","hs","oHs","%"],["slGy","gy","oGy",""],["slGs","gs","oGs","%"],["slRoll","roll","oRoll","°"]];
+const SLIDERS=[["slHx","hx","oHx",""],["slHy","hy","oHy",""],["slHs","hs","oHs","%"],["slGy","gy","oGy",""],["slGs","gs","oGs","%"],["slRoll","yaw","oRoll","°"]];
 function syncSliders(){
   SLIDERS.forEach(([id,key,out,suffix])=>{$(id).value=state.adj[key];$(out).textContent=state.adj[key]+suffix;});
 }
 SLIDERS.forEach(([id,key,out,suffix])=>{
   $(id).addEventListener("input",e=>{
-    state.adj[key]=+e.target.value; $(out).textContent=e.target.value+suffix; applyAdj();
+    state.adj[key]=+e.target.value; $(out).textContent=e.target.value+suffix; if(key==="yaw")renderHead(); applyAdj();
   });
 });
 function resetAdj(){
-  state.adj={hx:0,hy:0,hs:100,gy:0,gs:100,roll:0};
+  state.adj={hx:0,hy:0,hs:100,gy:0,gs:100,roll:0,yaw:0};renderHead();
   SLIDERS.forEach(([id,key,out,suffix])=>{$(id).value=state.adj[key];$(out).textContent=state.adj[key]+suffix;});
   applyAdj();
 }
@@ -798,7 +886,7 @@ function miniScene(look,cap,fav){
   return `<div class="mini ${fav?"fav":""}">
     <div class="scene-person">${personSVG()}</div>
     <div class="ov ov-garment" style="transform:translate(-50%,0) translateY(${a.gy*.6}px) scale(${a.gs/100})">${garmentSVG(GARMENTS[look.garment])}</div>
-    <div class="ov ov-head" style="transform:translate(-50%,0) translate(${a.hx*.6}px,${a.hy*.6}px) rotate(${a.roll||0}deg) scale(${a.hs/100})">${headdressSVG(HEADDRESS[look.head])}</div>
+    <div class="ov ov-head" style="transform:translate(-50%,0) translate(${a.hx*.6}px,${a.hy*.6}px) perspective(700px) rotateY(${(a.yaw||0)*.55}deg) scale(${a.hs/100})">${headdressSVG(HEADDRESS[look.head],(look.adj&&look.adj.yaw)||0)}</div>
     <div class="fav-mark">♥ 更喜欢这款</div>
     <div class="cap">${cap}<br>${lookName(look)}</div></div>`;
 }
@@ -806,7 +894,7 @@ function sceneLayers(look){
   const a=look.adj;
   return `<div class="scene-person">${personSVG()}</div>
     <div class="ov ov-garment" style="transform:translate(-50%,0) translateY(${a.gy*.6}px) scale(${a.gs/100})">${garmentSVG(GARMENTS[look.garment])}</div>
-    <div class="ov ov-head" style="transform:translate(-50%,0) translate(${a.hx*.6}px,${a.hy*.6}px) rotate(${a.roll||0}deg) scale(${a.hs/100})">${headdressSVG(HEADDRESS[look.head])}</div>`;
+    <div class="ov ov-head" style="transform:translate(-50%,0) translate(${a.hx*.6}px,${a.hy*.6}px) perspective(700px) rotateY(${(a.yaw||0)*.55}deg) scale(${a.hs/100})">${headdressSVG(HEADDRESS[look.head],(look.adj&&look.adj.yaw)||0)}</div>`;
 }
 function renderCompare(){
   const box=$("compareArea");
@@ -896,10 +984,10 @@ async function makePhoto(){
   const gImg=await svgImage(garmentSVG(GARMENTS[state.garment]));
   const gw=W*.98*(a.gs/100),gh=gw*340/440;
   ctx.drawImage(gImg,(W-gw)/2,H+H*.20-gh+a.gy*k,gw,gh);
-  const hImg=await svgImage(headdressSVG(HEADDRESS[state.head]));
+  const hImg=await svgImage(headdressSVG(HEADDRESS[state.head],state.adj.yaw||0));
   const hw=W*.68*(a.hs/100),hh=hw*230/400;
   ctx.save();
-  ctx.translate(W/2+a.hx*k,H*.15+a.hy*k+hh/2);ctx.rotate(a.roll*Math.PI/180);
+  ctx.translate(W/2+(a.hx+(state.mode==="cam"&&state.follow.active?state.follow.x:0))*k,H*.15+(a.hy+(state.mode==="cam"&&state.follow.active?state.follow.y:0))*k+hh/2);ctx.rotate((a.roll||0)*Math.PI/180);ctx.scale(Math.max(.72,Math.cos((a.yaw||0)*Math.PI/180))*(state.mode==="cam"&&state.follow.active?state.follow.sc:1),state.mode==="cam"&&state.follow.active?state.follow.sc:1);
   ctx.drawImage(hImg,-hw/2,-hh/2,hw,hh);ctx.restore();
   // 底部标题条
   ctx.fillStyle="rgba(74,52,40,.85)";ctx.fillRect(0,H-92,W,92);
@@ -1031,7 +1119,7 @@ document.addEventListener("click",e=>{if(e.target.closest("button,.pick,.step"))
 
 /* ============ 异常模拟与验收清单 ============ */
 const TEST_CASES=[
- {id:"normal",title:"正常试戴",cond:"正脸入镜、光线充足、稳定识别",expect:"4/5次在2秒内识别，稳定贴合误差≤5%"},
+ {id:"normal",title:"正常试戴",cond:"正脸入镜、光线充足、稳定识别",expect:"4/5次在2秒内识别，3D感演示误差≤5%"},
  {id:"deny",title:"拒绝授权",cond:"点击拒绝相机权限",expect:"进入样例模式，不采集人脸并说明原因"},
  {id:"leave",title:"人脸离开 / 深度丢失",cond:"离开站位或深度信息中断",expect:"隐藏叠加层，保留画面提示与当前造型参数"},
  {id:"multi",title:"多人入镜",cond:"两人同时进入识别区",expect:"仅处理目标人物或提示重新对准，不错误贴合"},
@@ -1064,7 +1152,7 @@ function restoreException(silent){
 }
 function triggerTest(id){
   $("drawerMask").classList.remove("show");
-  if(id==="normal"){restoreException(true);goStep(3);toast("正常试戴：稳定贴合中（真机指标以真机测试为准）");}
+  if(id==="normal"){restoreException(true);goStep(3);toast("正常试戴：3D感演示中（真机指标以真机测试为准）");}
   else if(id==="deny"){restoreException(true);useSample(true);goStep(2);
     toast("拒绝授权：已进入样例模式，不采集人脸 🖼");}
   else if(id==="leave"){goStep(3);setException("leave","人脸离开 / 深度丢失（模拟）：已隐藏叠加层，造型参数保留，请回到站位。");}
